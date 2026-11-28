@@ -3,149 +3,126 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>El Asiento Vacío | Protocolo Black Ops</title>
+    <meta name="theme-color" content="#050a15">
+    <meta name="description" content="Simulador interactivo del Consejo de Seguridad de la ONU. Examina resoluciones y descubre cómo votarías.">
+    <title>El Asiento Vacío | Sala de crisis</title>
     <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="experience.css">
     <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Inter:wght@300;500;800&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <!-- Librería de Supabase -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
-    <div class="circuit-bg">
+    <div class="circuit-bg" aria-hidden="true">
         <div class="glow-orb orb-1"></div>
         <div class="glow-orb orb-2"></div>
         <div class="circuit-lines"></div>
     </div>
-
-    <div id="laser-scanner" class="hidden"></div>
+    <div id="laser-scanner" class="hidden" aria-hidden="true"></div>
 
     <div id="app">
-        <!-- Pantalla de Inicio -->
         <section id="screen-start" class="screen active">
-            <div class="glass-panel">
-                <div class="logo">🇺🇳</div>
+            <div class="glass-panel launch-panel">
+                <div class="mission-kicker">Consejo de Seguridad · canal de simulación</div>
+                <div class="logo" aria-hidden="true">🇺🇳</div>
                 <h1>El Asiento Vacío</h1>
-                <p class="subtitle">Terminal de Decisiones Clasificadas</p>
-                
-                <div class="input-group">
-                    <label for="agent-name">Nombre Clave del Agente:</label>
-                    <input type="text" id="agent-name" placeholder="Ej. Agente Fénix, El Pacificador..." maxlength="15">
-                </div>
+                <p class="subtitle">Una decisión. Quince asientos. Consecuencias que perduran.</p>
+                <p class="launch-copy">La sesión está a punto de comenzar. Ocupa tu asiento, examina los informes y decide qué posición defenderías.</p>
 
                 <div class="input-group">
-                    <label for="country-search">Nación a Representar:</label>
-                    <input type="text" id="country-search" placeholder="Ej. Cuba, Rusia, EE.UU..." autocomplete="off">
+                    <label for="agent-name">Nombre clave (máx. 15 caracteres)</label>
+                    <input type="text" id="agent-name" placeholder="Ej. Fénix, Pacificador..." maxlength="15" autocomplete="nickname">
+                </div>
+                <div class="input-group">
+                    <label for="country-search">Delegación que representarás</label>
+                    <input type="text" id="country-search" placeholder="Busca un país" autocomplete="off" aria-autocomplete="list" aria-controls="country-list">
                     <ul id="country-list" class="dropdown-list hidden"></ul>
                 </div>
-
-                <button id="btn-start" class="btn-primary disabled" disabled>Iniciar Enlace Neural</button>
+                <div class="experience-consent-slot"></div>
+                <button id="btn-start" class="btn-primary disabled" disabled>Solicitar acceso a la sala →</button>
+                <p class="simulation-note">Experiencia educativa de simulación independiente; no representa a la ONU. Las interpretaciones del juego no sustituyen las fuentes oficiales.</p>
             </div>
         </section>
 
-        <!-- Pantalla de Juego -->
-        <section id="screen-round" class="screen">
+        <section id="screen-round" class="screen" aria-label="Sesión del Consejo">
             <div class="header-game">
-                <span id="agent-badge" class="badge">Agente: ...</span>
+                <span id="agent-badge" class="badge">Delegación: ...</span>
                 <span id="round-counter" class="badge alt">Archivo 1/7</span>
             </div>
-            
-            <div class="progress-container">
-                <div id="progress-bar"></div>
-            </div>
+            <div class="mission-progress-label"><span>Sesión extraordinaria</span><span id="session-status">EN DIRECTO · SIMULACIÓN</span></div>
+            <div class="progress-container" role="progressbar" aria-label="Progreso de la sesión" aria-valuemin="0" aria-valuemax="7" aria-valuenow="0"><div id="progress-bar"></div></div>
 
             <div class="glass-panel">
                 <h2 id="res-title"></h2>
                 <div class="intel-box">
-                    <span class="intel-label">// INFORME DE INTELIGENCIA</span>
+                    <span class="intel-label">// INFORME PARA LA DELEGACIÓN</span>
                     <p id="res-context" class="context-text"></p>
                 </div>
-                
                 <div class="arguments">
-                    <div class="arg-box pro">
-                        <div class="icon">🟢</div>
-                        <div><strong>Opción Diplomática:</strong> <span id="arg-pro"></span></div>
-                    </div>
-                    <div class="arg-box con">
-                        <div class="icon">🔴</div>
-                        <div><strong>Riesgo Geopolítico:</strong> <span id="arg-con"></span></div>
-                    </div>
+                    <div class="arg-box pro"><div class="icon" aria-hidden="true">🟢</div><div><strong>Argumento a favor:</strong> <span id="arg-pro"></span></div></div>
+                    <div class="arg-box con"><div class="icon" aria-hidden="true">🔴</div><div><strong>Riesgo o argumento en contra:</strong> <span id="arg-con"></span></div></div>
                 </div>
-
-                <div class="vote-buttons">
-                    <button data-vote="favor" class="btn-vote favor">Aprobar Resolución</button>
-                    <button data-vote="contra" class="btn-vote contra">Ejercer Veto / Rechazar</button>
-                    <button data-vote="abstencion" class="btn-vote abstencion">Abstención Táctica</button>
+                <div class="vote-buttons" role="group" aria-label="Emite tu voto">
+                    <button data-vote="favor" class="btn-vote favor">Votar a favor</button>
+                    <button data-vote="contra" class="btn-vote contra">Votar en contra</button>
+                    <button data-vote="abstencion" class="btn-vote abstencion">Abstenerse</button>
                 </div>
+                <p class="vote-hint">No hay una respuesta perfecta: sopesa los argumentos y decide qué riesgo estás dispuesto a asumir.</p>
             </div>
 
-            <!-- Panel de Revelación -->
-            <div id="reveal" class="glass-panel reveal-panel hidden">
-                <h3 id="reveal-title">// ANÁLISIS DE IMPACTO</h3>
+            <div id="reveal" class="glass-panel reveal-panel hidden" aria-live="polite">
+                <h3 id="reveal-title">// DESPACHO DE VOTACIÓN</h3>
                 <p id="reveal-text"></p>
                 <div id="reveal-analysis" class="analysis-box"></div>
                 <p class="consequence" id="reveal-consequence"></p>
-                <a id="reveal-source" href="#" target="_blank" class="source-link">🛰️ [Verificar datos en UN Digital Library] ↗</a>
-                <button id="btn-next" class="btn-primary">Siguiente Archivo →</button>
+                <a id="reveal-source" href="#" target="_blank" rel="noopener noreferrer" class="source-link">Consultar fuente de la resolución ↗</a>
+                <button id="btn-next" class="btn-primary">Abrir siguiente expediente →</button>
             </div>
         </section>
 
-        <!-- Pantalla de Resultados -->
         <section id="screen-result" class="screen">
             <div class="glass-panel result-panel relative-container">
-                
-                <div class="stamp">TOP SECRET</div>
-                <div class="satellite-anim">🛰️</div>
-
-                <h2 class="glitch-text" data-text="MISIÓN ASIGNADA">MISIÓN ASIGNADA</h2>
-                
+                <div class="stamp">DOSSIER</div>
+                <div class="satellite-anim" aria-hidden="true">🛰️</div>
+                <p class="mission-kicker">Sesión concluida · informe de delegación</p>
+                <h2 class="glitch-text" data-text="ACTA DE LA SESIÓN">ACTA DE LA SESIÓN</h2>
                 <div class="dossier">
-                    <p><strong>AGENTE:</strong> <span id="res-agent"></span></p>
-                    <p><strong>NACIÓN:</strong> <span id="res-country"></span></p>
-                    <p><strong>RANGO:</strong> <span id="res-rank" class="rank-badge"></span></p>
+                    <p><strong>DELEGACIÓN:</strong> <span id="res-country"></span></p>
+                    <p><strong>NOMBRE CLAVE:</strong> <span id="res-agent"></span></p>
+                    <p><strong>PERFIL:</strong> <span id="res-rank" class="rank-badge"></span></p>
                     <hr>
                     <h3 id="mission-title" class="mission-title"></h3>
                     <p id="mission-desc" class="mission-desc"></p>
                 </div>
-
-                <!-- Gráfico de Tendencia Animado -->
-                <div class="trend-container">
-                    <h3 class="section-title">📈 Fluctuación de Decisiones</h3>
-                    <div class="chart-wrapper">
-                        <canvas id="trendChart"></canvas>
-                    </div>
-                </div>
-
-                <div class="chart-container" style="margin-top: 20px;">
-                    <h3 class="section-title">🕸️ Perfil de Gestión</h3>
-                    <div class="chart-wrapper">
-                        <canvas id="radarChart"></canvas>
-                    </div>
-                </div>
-
+                <div class="trend-container"><h3 class="section-title">📈 Evolución de tus decisiones</h3><div class="chart-wrapper"><canvas id="trendChart"></canvas></div></div>
+                <div class="chart-container" style="margin-top:20px"><h3 class="section-title">🕸️ Perfil de la sesión</h3><div class="chart-wrapper"><canvas id="radarChart"></canvas></div></div>
                 <div id="result-text" class="result-text"></div>
-                
-                <button id="btn-share" class="btn-secondary">📡 Transmitir Dossier</button>
+                <section class="mission-reflection" aria-labelledby="reflection-title">
+                    <h3 id="reflection-title">Debrief · la pregunta que queda</h3>
+                    <p>¿Qué pesó más en tu decisión? Elige una prioridad para recibir una reflexión final.</p>
+                    <div class="reflection-options" role="group" aria-label="Prioridad de la sesión"></div>
+                    <p class="reflection-response" aria-live="polite">Elige una opción para abrir el debrief.</p>
+                </section>
+                <button id="btn-share" class="btn-secondary">Transmitir mi dossier</button>
 
-                <!-- Lista de Agentes en Tiempo Real y Robot -->
-                <div class="leaderboard-container">
-                    <h3 class="section-title">🏆 Agentes Destacados (Tiempo Real)</h3>
-                    
-                    <div class="cute-robot-wrapper" title="¡Buen trabajo, Agente!">
-                        <div class="cute-robot">
-                            <div class="robot-face">^ ^</div>
-                            <div class="robot-thumb">👍</div>
-                        </div>
+                <section class="leaderboard-container" aria-labelledby="participants-title">
+                    <h3 id="participants-title" class="section-title">🪑 Registro de delegaciones participantes</h3>
+                    <p class="participants-intro">Agentes que completaron la simulación y aceptaron aparecer en este registro. Los datos se muestran como nombre clave, delegación y puntuación.</p>
+                    <div class="participants-table-wrap">
+                        <table class="participants-table">
+                            <caption>Participantes registrados en la simulación</caption>
+                            <thead><tr><th scope="col">#</th><th scope="col">Nombre clave</th><th scope="col">Delegación</th><th scope="col">Índice</th></tr></thead>
+                            <tbody id="leaderboard-list"><tr><td colspan="4" class="table-status">Conectando con el registro...</td></tr></tbody>
+                        </table>
                     </div>
-
-                    <ul id="leaderboard-list" class="leaderboard-list">
-                        <li style="text-align:center; opacity:0.5;">Sincronizando satélite...</li>
-                    </ul>
-                </div>
-
-                <button id="btn-restart" class="btn-primary mt-20">Nueva Misión (Reiniciar)</button>
+                    <p class="table-privacy-note">Solo se registran partidas cuando aceptas aparecer en esta tabla antes de iniciar. No introduzcas tu nombre real ni información personal.</p>
+                </section>
+                <button id="btn-restart" class="btn-primary mt-20">Volver a la sala de espera</button>
             </div>
         </section>
     </div>
+    <div id="mission-modal-root"></div>
     <script src="app.js"></script>
+    <script src="experience.js"></script>
 </body>
 </html>
